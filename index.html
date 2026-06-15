@@ -3,46 +3,57 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A professional SDLC project planning software page focused on clarity, collaboration, and delivery visibility.">
-  <title>FlowForge SDLC Planning</title>
+  <meta name="description" content="Workspace for planning an SDLC project, reviewing generated items, editing them, and exporting a project synopsis.">
+  <title>SDLC Project Planning Workspace</title>
   <style>
     :root {
-      --bg: #f6f8fb;
-      --surface: #ffffff;
-      --surface-soft: #eef4ff;
-      --ink: #14213d;
-      --muted: #667085;
-      --line: #d9e2f1;
+      --bg: #eef2f7;
+      --panel: #ffffff;
+      --panel-soft: #f8fafc;
+      --ink: #111827;
+      --muted: #64748b;
+      --line: #dbe3ef;
       --primary: #2557d6;
-      --primary-dark: #173ea8;
+      --primary-strong: #173ea8;
       --primary-soft: #e8efff;
-      --success: #12a150;
-      --warning: #f59e0b;
-      --danger: #e5484d;
-      --shadow: 0 24px 70px rgba(20, 33, 61, 0.12);
-      --radius-lg: 28px;
-      --radius-md: 18px;
+      --success: #138a4a;
+      --success-soft: #dcfce7;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --shadow: 0 18px 46px rgba(15, 23, 42, 0.1);
+      --radius-lg: 24px;
+      --radius-md: 16px;
       --radius-sm: 12px;
-      --max-width: 1180px;
+      --sidebar-width: 280px;
     }
 
     * {
       box-sizing: border-box;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
-
     body {
       margin: 0;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
       color: var(--ink);
       background:
-        radial-gradient(circle at top left, rgba(37, 87, 214, 0.14), transparent 34rem),
-        radial-gradient(circle at 90% 10%, rgba(18, 161, 80, 0.08), transparent 24rem),
+        radial-gradient(circle at 18% 0%, rgba(37, 87, 214, 0.12), transparent 30rem),
+        radial-gradient(circle at 90% 12%, rgba(19, 138, 74, 0.08), transparent 24rem),
         var(--bg);
-      line-height: 1.6;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
     }
 
     a {
@@ -50,27 +61,15 @@
       text-decoration: none;
     }
 
-    img,
-    svg {
-      display: block;
-      max-width: 100%;
-    }
-
-    button,
-    input,
-    select {
-      font: inherit;
-    }
-
     .skip-link {
       position: absolute;
-      left: 1rem;
       top: -4rem;
+      left: 1rem;
       z-index: 100;
       padding: 0.75rem 1rem;
       border-radius: var(--radius-sm);
-      background: var(--ink);
       color: #fff;
+      background: var(--ink);
       transition: top 0.2s ease;
     }
 
@@ -78,36 +77,30 @@
       top: 1rem;
     }
 
-    .page-shell {
+    .app-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
       min-height: 100vh;
-      overflow: hidden;
     }
 
-    .site-header {
+    .sidebar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      border-bottom: 1px solid rgba(217, 226, 241, 0.75);
-      background: rgba(246, 248, 251, 0.88);
+      height: 100vh;
+      padding: 1.25rem;
+      border-right: 1px solid rgba(219, 227, 239, 0.9);
+      background: rgba(255, 255, 255, 0.82);
       backdrop-filter: blur(18px);
-    }
-
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      width: min(100% - 2rem, var(--max-width));
-      margin: 0 auto;
-      padding: 1rem 0;
+      overflow-y: auto;
     }
 
     .brand {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 0.75rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
+      margin-bottom: 1.5rem;
+      font-weight: 850;
+      letter-spacing: -0.04em;
     }
 
     .brand-mark {
@@ -117,49 +110,149 @@
       height: 42px;
       border-radius: 14px;
       color: #fff;
-      background: linear-gradient(135deg, var(--primary), #6c8dff);
-      box-shadow: 0 12px 28px rgba(37, 87, 214, 0.24);
+      background: linear-gradient(135deg, var(--primary), #6a8dff);
+      box-shadow: 0 14px 28px rgba(37, 87, 214, 0.24);
     }
 
-    .nav-links {
+    .workspace-label {
+      margin: 0 0 0.65rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .project-card {
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--panel);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+    }
+
+    .project-card h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .project-card p {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .phase-nav {
+      display: grid;
+      gap: 0.45rem;
+      margin-top: 1.25rem;
+    }
+
+    .phase-link {
       display: flex;
       align-items: center;
-      gap: 1.4rem;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.8rem 0.85rem;
+      border: 1px solid transparent;
+      border-radius: 14px;
       color: var(--muted);
-      font-size: 0.95rem;
-      font-weight: 650;
+      background: transparent;
+      font-weight: 750;
+      text-align: left;
     }
 
-    .nav-links a {
-      padding: 0.4rem 0;
-      border-bottom: 2px solid transparent;
-    }
-
-    .nav-links a:hover,
-    .nav-links a:focus {
+    .phase-link:hover,
+    .phase-link:focus-visible,
+    .phase-link.active {
       color: var(--primary);
-      border-color: var(--primary);
+      border-color: rgba(37, 87, 214, 0.15);
+      background: var(--primary-soft);
       outline: none;
     }
 
-    .nav-actions {
+    .phase-link span:first-child {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.65rem;
+    }
+
+    .phase-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: currentColor;
+      opacity: 0.8;
+    }
+
+    .phase-count {
+      display: grid;
+      place-items: center;
+      min-width: 28px;
+      height: 24px;
+      border-radius: 999px;
+      color: inherit;
+      background: #fff;
+      font-size: 0.78rem;
+    }
+
+    .sidebar-actions {
+      display: grid;
+      gap: 0.65rem;
+      margin-top: 1.25rem;
+    }
+
+    .main {
+      min-width: 0;
+      padding: 1.25rem;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: -1.25rem -1.25rem 1.25rem;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid rgba(219, 227, 239, 0.86);
+      background: rgba(238, 242, 247, 0.88);
+      backdrop-filter: blur(16px);
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 3vw, 2.35rem);
+      letter-spacing: -0.05em;
+      line-height: 1.05;
+    }
+
+    .topbar p {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      flex-wrap: wrap;
     }
 
     .button {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.5rem;
-      min-height: 44px;
-      padding: 0.75rem 1.1rem;
+      gap: 0.45rem;
+      min-height: 42px;
+      padding: 0.7rem 1rem;
       border: 1px solid transparent;
       border-radius: 999px;
-      font-weight: 750;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      font-weight: 800;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     }
 
     .button:hover,
@@ -171,764 +264,533 @@
     .button-primary {
       color: #fff;
       background: var(--primary);
-      box-shadow: 0 18px 34px rgba(37, 87, 214, 0.28);
+      box-shadow: 0 14px 28px rgba(37, 87, 214, 0.24);
     }
 
     .button-primary:hover,
     .button-primary:focus-visible {
-      background: var(--primary-dark);
+      background: var(--primary-strong);
     }
 
     .button-secondary {
       color: var(--ink);
-      background: rgba(255, 255, 255, 0.72);
       border-color: var(--line);
+      background: #fff;
     }
 
     .button-secondary:hover,
     .button-secondary:focus-visible {
-      border-color: #b7c6dc;
-      box-shadow: 0 12px 24px rgba(20, 33, 61, 0.08);
+      border-color: #b8c4d6;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
     }
 
-    .mobile-menu-button {
+    .button-ghost {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .menu-toggle {
       display: none;
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 12px;
       background: #fff;
-      color: var(--ink);
-      cursor: pointer;
     }
 
-    .mobile-menu-button span {
+    .menu-toggle span {
       display: block;
       width: 18px;
       height: 2px;
       margin: 4px auto;
       border-radius: 999px;
-      background: currentColor;
+      background: var(--ink);
     }
 
-    main {
-      width: min(100% - 2rem, var(--max-width));
-      margin: 0 auto;
-    }
-
-    .hero {
+    .workspace-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(360px, 0.85fr);
-      gap: clamp(2rem, 5vw, 5rem);
-      align-items: center;
-      padding: clamp(4rem, 8vw, 7.2rem) 0 4rem;
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: 1.25rem;
+      align-items: start;
     }
 
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      width: fit-content;
-      padding: 0.4rem 0.75rem;
-      border: 1px solid rgba(37, 87, 214, 0.14);
-      border-radius: 999px;
-      color: var(--primary);
-      background: rgba(232, 239, 255, 0.84);
+    .panel {
+      border: 1px solid rgba(219, 227, 239, 0.94);
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.15rem 1.2rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      letter-spacing: -0.03em;
+    }
+
+    .panel-header p {
+      margin: 0.3rem 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .panel-body {
+      padding: 1.2rem;
+    }
+
+    .intake-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.4rem;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      color: var(--ink);
       font-size: 0.86rem;
       font-weight: 800;
     }
 
-    .eyebrow::before {
-      content: "";
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 0 6px rgba(18, 161, 80, 0.12);
-    }
-
-    h1,
-    h2,
-    h3 {
-      margin: 0;
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 13px;
       color: var(--ink);
-      letter-spacing: -0.045em;
-      line-height: 1.05;
+      background: #fff;
     }
 
-    h1 {
-      max-width: 760px;
-      margin-top: 1.4rem;
-      font-size: clamp(3rem, 7vw, 5.8rem);
+    input,
+    select {
+      min-height: 44px;
+      padding: 0.7rem 0.8rem;
     }
 
-    h2 {
-      font-size: clamp(2rem, 4vw, 3.25rem);
+    textarea {
+      min-height: 96px;
+      padding: 0.8rem;
+      resize: vertical;
     }
 
-    h3 {
-      font-size: 1.2rem;
-      letter-spacing: -0.02em;
+    input:focus,
+    select:focus,
+    textarea:focus,
+    [contenteditable="true"]:focus {
+      border-color: var(--primary);
+      outline: 3px solid rgba(37, 87, 214, 0.14);
     }
 
-    .hero-copy {
-      max-width: 680px;
-      margin: 1.35rem 0 0;
-      color: var(--muted);
-      font-size: clamp(1.08rem, 2vw, 1.24rem);
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.9rem;
-      margin-top: 2rem;
-    }
-
-    .trust-row {
+    .status-row {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1rem;
-      margin-top: 2.4rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-top: 1.25rem;
     }
 
-    .trust-card {
+    .stat {
       padding: 1rem;
-      border: 1px solid rgba(217, 226, 241, 0.82);
+      border: 1px solid var(--line);
       border-radius: var(--radius-md);
-      background: rgba(255, 255, 255, 0.7);
+      background: var(--panel-soft);
     }
 
-    .trust-card strong {
+    .stat span {
       display: block;
-      font-size: 1.35rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 0.2rem;
+      font-size: 1.6rem;
       line-height: 1;
     }
 
-    .trust-card span {
-      display: block;
-      margin-top: 0.3rem;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .dashboard-preview {
-      position: relative;
-    }
-
-    .dashboard-preview::before {
-      content: "";
-      position: absolute;
-      inset: 4rem -2rem -2rem 3rem;
-      z-index: -1;
-      border-radius: 2rem;
-      background: linear-gradient(145deg, rgba(37, 87, 214, 0.16), rgba(18, 161, 80, 0.1));
-      filter: blur(2px);
-      transform: rotate(-4deg);
-    }
-
-    .app-card {
-      overflow: hidden;
-      border: 1px solid rgba(217, 226, 241, 0.9);
-      border-radius: 30px;
-      background: rgba(255, 255, 255, 0.88);
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(24px);
-    }
-
-    .app-topbar {
+    .review-toolbar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 1rem 1.15rem;
-      border-bottom: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.74);
-    }
-
-    .window-controls {
-      display: flex;
-      gap: 0.45rem;
-    }
-
-    .window-controls i {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: #ff6157;
-    }
-
-    .window-controls i:nth-child(2) {
-      background: #ffbd2e;
-    }
-
-    .window-controls i:nth-child(3) {
-      background: #28c840;
-    }
-
-    .search-pill {
-      flex: 1;
-      max-width: 210px;
-      padding: 0.45rem 0.8rem;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      color: var(--muted);
-      background: var(--bg);
-      font-size: 0.82rem;
-    }
-
-    .app-body {
-      display: grid;
-      grid-template-columns: 0.9fr 1.35fr;
-      min-height: 470px;
-    }
-
-    .sidebar-panel {
-      padding: 1.1rem;
-      border-right: 1px solid var(--line);
-      background: #fbfcff;
-    }
-
-    .project-switcher {
-      padding: 1rem;
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      background: #fff;
-    }
-
-    .project-switcher span {
-      display: block;
-      color: var(--muted);
-      font-size: 0.78rem;
-      font-weight: 750;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .project-switcher strong {
-      display: block;
-      margin-top: 0.25rem;
-      font-size: 1rem;
-    }
-
-    .sdlc-list {
-      display: grid;
-      gap: 0.55rem;
-      margin-top: 1rem;
-    }
-
-    .sdlc-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.7rem;
-      padding: 0.75rem;
-      border-radius: 15px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .sdlc-item.active {
-      color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    .sdlc-item small {
-      display: grid;
-      place-items: center;
-      min-width: 28px;
-      height: 24px;
-      border-radius: 999px;
-      background: #fff;
-      color: inherit;
-    }
-
-    .workspace-panel {
-      padding: 1.2rem;
-    }
-
-    .board-header {
-      display: flex;
-      align-items: start;
       justify-content: space-between;
       gap: 1rem;
       margin-bottom: 1rem;
-    }
-
-    .board-header p {
-      margin: 0.35rem 0 0;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .status-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.4rem 0.7rem;
-      border-radius: 999px;
-      color: #087443;
-      background: #dff9ea;
-      font-size: 0.82rem;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .status-chip::before {
-      content: "";
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.75rem;
-      margin-bottom: 1rem;
-    }
-
-    .metric {
-      padding: 0.85rem;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: #fff;
-    }
-
-    .metric span {
-      display: block;
-      color: var(--muted);
-      font-size: 0.76rem;
-      font-weight: 750;
-    }
-
-    .metric strong {
-      display: block;
-      margin-top: 0.25rem;
-      font-size: 1.35rem;
-      line-height: 1.1;
-    }
-
-    .kanban {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.75rem;
-    }
-
-    .kanban-column {
-      min-height: 215px;
-      padding: 0.8rem;
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      background: #f8faff;
-    }
-
-    .kanban-column h4 {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin: 0 0 0.75rem;
-      color: var(--muted);
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .task-card {
-      padding: 0.8rem;
-      border: 1px solid rgba(217, 226, 241, 0.86);
-      border-radius: 16px;
-      background: #fff;
-      box-shadow: 0 10px 24px rgba(20, 33, 61, 0.06);
-    }
-
-    .task-card + .task-card {
-      margin-top: 0.65rem;
-    }
-
-    .task-card strong {
-      display: block;
-      font-size: 0.9rem;
-      line-height: 1.25;
-    }
-
-    .task-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-top: 0.75rem;
-      color: var(--muted);
-      font-size: 0.78rem;
-    }
-
-    .avatars {
-      display: flex;
-      align-items: center;
-    }
-
-    .avatar {
-      display: grid;
-      place-items: center;
-      width: 26px;
-      height: 26px;
-      margin-left: -0.35rem;
-      border: 2px solid #fff;
-      border-radius: 50%;
-      color: #fff;
-      background: var(--primary);
-      font-size: 0.65rem;
-      font-weight: 850;
-    }
-
-    .avatar:first-child {
-      margin-left: 0;
-      background: #111827;
-    }
-
-    .avatar:nth-child(3) {
-      background: var(--success);
-    }
-
-    .section {
-      padding: clamp(3.6rem, 7vw, 6rem) 0;
-    }
-
-    .section-heading {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 2rem;
-      margin-bottom: 2rem;
-    }
-
-    .section-heading p {
-      max-width: 560px;
-      margin: 0;
-      color: var(--muted);
-      font-size: 1.04rem;
-    }
-
-    .feature-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1rem;
-    }
-
-    .feature-card,
-    .workflow-card,
-    .insight-card,
-    .quote-card {
-      border: 1px solid rgba(217, 226, 241, 0.9);
-      border-radius: var(--radius-lg);
-      background: rgba(255, 255, 255, 0.84);
-      box-shadow: 0 18px 45px rgba(20, 33, 61, 0.07);
-    }
-
-    .feature-card {
-      padding: 1.35rem;
-    }
-
-    .icon-box {
-      display: grid;
-      place-items: center;
-      width: 48px;
-      height: 48px;
-      margin-bottom: 1.1rem;
-      border-radius: 16px;
-      color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    .feature-card p,
-    .workflow-card p,
-    .insight-card p {
-      margin: 0.7rem 0 0;
-      color: var(--muted);
-    }
-
-    .workflow-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 1rem;
-    }
-
-    .workflow-card {
-      position: relative;
-      padding: 1.25rem;
-    }
-
-    .step-number {
-      display: grid;
-      place-items: center;
-      width: 38px;
-      height: 38px;
-      margin-bottom: 1.1rem;
-      border-radius: 50%;
-      color: #fff;
-      background: var(--ink);
-      font-weight: 850;
-    }
-
-    .product-showcase {
-      display: grid;
-      grid-template-columns: 0.92fr 1.08fr;
-      gap: 1rem;
-      align-items: stretch;
-    }
-
-    .planning-form {
-      padding: 1.4rem;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      background: #fff;
-      box-shadow: var(--shadow);
-    }
-
-    .form-row {
-      display: grid;
-      gap: 0.45rem;
-      margin-top: 1rem;
-    }
-
-    .form-row label {
-      color: var(--ink);
-      font-size: 0.9rem;
-      font-weight: 800;
-    }
-
-    .form-row input,
-    .form-row select {
-      width: 100%;
-      min-height: 46px;
-      padding: 0.75rem 0.9rem;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      color: var(--ink);
-      background: #fbfcff;
-    }
-
-    .form-row input:focus,
-    .form-row select:focus {
-      border-color: var(--primary);
-      outline: 3px solid rgba(37, 87, 214, 0.14);
-      background: #fff;
-    }
-
-    .priority-tabs {
-      display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 0.9rem;
     }
 
-    .priority-tab {
-      min-height: 40px;
-      padding: 0.55rem 0.85rem;
+    .filter-group {
+      display: inline-flex;
+      gap: 0.45rem;
+      padding: 0.35rem;
       border: 1px solid var(--line);
       border-radius: 999px;
-      color: var(--muted);
       background: #fff;
-      font-weight: 800;
-      cursor: pointer;
     }
 
-    .priority-tab[aria-selected="true"] {
+    .filter-button {
+      min-height: 34px;
+      padding: 0.45rem 0.75rem;
+      border: 0;
+      border-radius: 999px;
+      color: var(--muted);
+      background: transparent;
+      font-weight: 800;
+    }
+
+    .filter-button.active {
       color: #fff;
-      border-color: var(--primary);
       background: var(--primary);
     }
 
-    .insight-panel {
+    .review-list {
       display: grid;
       gap: 1rem;
     }
 
-    .insight-card {
-      padding: 1.25rem;
-    }
-
-    .progress-line {
+    .review-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: #fff;
       overflow: hidden;
-      height: 10px;
-      margin-top: 1rem;
-      border-radius: 999px;
-      background: #e7edf8;
     }
 
-    .progress-line span {
-      display: block;
-      height: 100%;
-      border-radius: inherit;
-      background: linear-gradient(90deg, var(--primary), #7aa2ff);
+    .review-card.hidden {
+      display: none;
     }
 
-    .timeline {
-      display: grid;
-      gap: 1rem;
-    }
-
-    .timeline-item {
-      display: grid;
-      grid-template-columns: 130px 1fr;
-      gap: 1rem;
-      align-items: start;
-      padding: 1.1rem;
-      border: 1px solid rgba(217, 226, 241, 0.9);
-      border-radius: var(--radius-md);
-      background: rgba(255, 255, 255, 0.82);
-    }
-
-    .timeline-date {
-      color: var(--primary);
-      font-weight: 850;
-    }
-
-    .timeline-item p {
-      margin: 0.4rem 0 0;
-      color: var(--muted);
-    }
-
-    .quote-card {
+    .review-card-header {
       display: grid;
       grid-template-columns: 1fr auto;
-      gap: 1.5rem;
-      align-items: center;
-      padding: clamp(1.5rem, 4vw, 2rem);
-      background:
-        linear-gradient(135deg, rgba(37, 87, 214, 0.95), rgba(20, 33, 61, 0.96)),
-        var(--ink);
-      color: #fff;
+      gap: 1rem;
+      padding: 1rem;
+      background: linear-gradient(180deg, #fff, #f9fbff);
+      border-bottom: 1px solid var(--line);
     }
 
-    .quote-card h2,
-    .quote-card p {
-      color: #fff;
-    }
-
-    .quote-card p {
-      max-width: 700px;
-      margin: 0.85rem 0 0;
-      opacity: 0.82;
-    }
-
-    .site-footer {
-      width: min(100% - 2rem, var(--max-width));
-      margin: 0 auto;
-      padding: 2.5rem 0 3rem;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-    }
-
-    .footer-inner {
+    .review-title-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
+      gap: 0.7rem;
       flex-wrap: wrap;
     }
 
-    @media (max-width: 980px) {
-      .mobile-menu-button {
+    .review-card h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      width: fit-content;
+      min-height: 28px;
+      padding: 0.35rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 850;
+    }
+
+    .badge-draft {
+      color: var(--warning);
+      background: var(--warning-soft);
+    }
+
+    .badge-reviewed {
+      color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .badge-risk {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .review-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      justify-content: end;
+    }
+
+    .small-button {
+      min-height: 34px;
+      padding: 0.45rem 0.7rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink);
+      background: #fff;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .small-button:hover,
+    .small-button:focus-visible {
+      border-color: var(--primary);
+      color: var(--primary);
+      outline: none;
+    }
+
+    .review-card-body {
+      display: grid;
+      gap: 0.9rem;
+      padding: 1rem;
+    }
+
+    .editable {
+      min-height: 68px;
+      padding: 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--panel-soft);
+      color: var(--ink);
+    }
+
+    .editable[contenteditable="true"] {
+      background: #fff;
+    }
+
+    .item-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.7rem;
+    }
+
+    .meta-box {
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--panel-soft);
+    }
+
+    .meta-box span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .meta-box strong {
+      display: block;
+      margin-top: 0.2rem;
+      font-size: 0.92rem;
+    }
+
+    .review-card.reviewed {
+      border-color: rgba(19, 138, 74, 0.35);
+    }
+
+    .review-card.reviewed .editable {
+      background: #fbfffd;
+    }
+
+    .synopsis-panel {
+      position: sticky;
+      top: 5.35rem;
+    }
+
+    .synopsis-preview {
+      display: grid;
+      gap: 0.9rem;
+      max-height: calc(100vh - 16rem);
+      overflow: auto;
+      padding-right: 0.2rem;
+    }
+
+    .synopsis-document {
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: #fff;
+    }
+
+    .synopsis-document h3,
+    .synopsis-document h4 {
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .synopsis-document h4 {
+      margin-top: 1rem;
+      font-size: 0.98rem;
+    }
+
+    .synopsis-document p {
+      margin: 0.4rem 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .synopsis-document ul {
+      margin: 0.45rem 0 0;
+      padding-left: 1.2rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .export-options {
+      display: grid;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+
+    .toast {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 80;
+      max-width: min(360px, calc(100% - 2rem));
+      padding: 0.9rem 1rem;
+      border: 1px solid rgba(19, 138, 74, 0.3);
+      border-radius: var(--radius-md);
+      color: #0f5132;
+      background: #ecfdf3;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1180px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .synopsis-panel {
+        position: static;
+      }
+
+      .synopsis-preview {
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 50;
+        width: min(86vw, var(--sidebar-width));
+        transform: translateX(-105%);
+        transition: transform 0.22s ease;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .menu-toggle {
         display: inline-block;
       }
 
-      .nav-links {
-        position: absolute;
-        inset: 100% 1rem auto;
-        display: none;
+      .main {
+        padding: 1rem;
+      }
+
+      .topbar {
+        margin: -1rem -1rem 1rem;
+        padding: 0.9rem 1rem;
+      }
+
+      .topbar {
+        align-items: flex-start;
         flex-direction: column;
-        align-items: stretch;
-        gap: 0;
-        padding: 0.75rem;
-        border: 1px solid var(--line);
-        border-radius: 20px;
-        background: #fff;
-        box-shadow: var(--shadow);
       }
 
-      .nav-links.open {
-        display: flex;
-      }
-
-      .nav-links a {
-        padding: 0.8rem 0.9rem;
-        border-radius: 12px;
-        border-bottom: 0;
-      }
-
-      .nav-links a:hover,
-      .nav-links a:focus {
-        background: var(--primary-soft);
-      }
-
-      .nav-actions .button-secondary {
-        display: none;
-      }
-
-      .hero,
-      .product-showcase {
+      .intake-grid,
+      .status-row,
+      .item-meta {
         grid-template-columns: 1fr;
-      }
-
-      .dashboard-preview {
-        max-width: 760px;
-      }
-
-      .feature-grid,
-      .workflow-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
-    @media (max-width: 720px) {
-      main,
-      .nav,
-      .site-footer {
-        width: min(100% - 1.25rem, var(--max-width));
-      }
-
-      .hero {
-        padding-top: 2.8rem;
-      }
-
-      .trust-row,
-      .feature-grid,
-      .workflow-grid,
-      .metrics-grid,
-      .kanban,
-      .quote-card {
+    @media (max-width: 620px) {
+      .review-card-header,
+      .panel-header {
         grid-template-columns: 1fr;
       }
 
-      .section-heading,
-      .board-header,
-      .footer-inner {
-        align-items: start;
-        flex-direction: column;
+      .review-actions {
+        justify-content: start;
       }
 
-      .app-body {
-        grid-template-columns: 1fr;
+      .filter-group {
+        width: 100%;
+        overflow-x: auto;
       }
 
-      .sidebar-panel {
-        border-right: 0;
-        border-bottom: 1px solid var(--line);
+      .button,
+      .small-button {
+        width: 100%;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
       }
 
-      .sdlc-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+      .sidebar,
+      .topbar,
+      .intake-panel,
+      .review-panel,
+      .export-options,
+      .toast {
+        display: none !important;
       }
 
-      .timeline-item {
-        grid-template-columns: 1fr;
+      .app-shell,
+      .workspace-grid {
+        display: block;
       }
 
-      .nav-actions .button-primary {
-        display: none;
+      .main {
+        padding: 0;
+      }
+
+      .panel {
+        border: 0;
+        box-shadow: none;
+      }
+
+      .synopsis-panel {
+        position: static;
+      }
+
+      .synopsis-preview {
+        max-height: none;
       }
     }
 
@@ -945,411 +807,770 @@
   </style>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <div class="page-shell">
-    <header class="site-header">
-      <nav class="nav" aria-label="Primary navigation">
-        <a class="brand" href="#" aria-label="FlowForge home">
-          <span class="brand-mark" aria-hidden="true">
-            <svg width="23" height="23" viewBox="0 0 24 24" fill="none">
-              <path d="M5 6.5h8.2c3.2 0 5.8 2.6 5.8 5.8S16.4 18 13.2 18H5V6.5Z" stroke="currentColor" stroke-width="2"/>
-              <path d="M5 12h8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-          </span>
-          FlowForge
+  <a class="skip-link" href="#workspace">Skip to workspace</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="SDLC workspace navigation">
+      <a class="brand" href="#">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>SDLC Planner</span>
+      </a>
+
+      <p class="workspace-label">Current project</p>
+      <section class="project-card" aria-label="Project summary">
+        <h2 id="sidebar-project-name">Student Project Portal</h2>
+        <p id="sidebar-project-type">Web application synopsis</p>
+      </section>
+
+      <nav class="phase-nav" aria-label="Planning phases">
+        <a class="phase-link active" href="#overview">
+          <span><span class="phase-dot"></span>Overview</span>
+          <span class="phase-count">1</span>
         </a>
-
-        <button class="mobile-menu-button" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-links">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-
-        <div class="nav-links" id="nav-links">
-          <a href="#features">Features</a>
-          <a href="#workflow">Workflow</a>
-          <a href="#planning">Planning</a>
-          <a href="#roadmap">Roadmap</a>
-        </div>
-
-        <div class="nav-actions">
-          <a class="button button-secondary" href="#planning">View demo</a>
-          <a class="button button-primary" href="#contact">Start planning</a>
-        </div>
+        <a class="phase-link" href="#requirements">
+          <span><span class="phase-dot"></span>Requirements</span>
+          <span class="phase-count">3</span>
+        </a>
+        <a class="phase-link" href="#design">
+          <span><span class="phase-dot"></span>Design</span>
+          <span class="phase-count">2</span>
+        </a>
+        <a class="phase-link" href="#implementation">
+          <span><span class="phase-dot"></span>Implementation</span>
+          <span class="phase-count">2</span>
+        </a>
+        <a class="phase-link" href="#testing">
+          <span><span class="phase-dot"></span>Testing</span>
+          <span class="phase-count">2</span>
+        </a>
+        <a class="phase-link" href="#deployment">
+          <span><span class="phase-dot"></span>Deployment</span>
+          <span class="phase-count">2</span>
+        </a>
       </nav>
-    </header>
 
-    <main id="main">
-      <section class="hero" aria-labelledby="hero-title">
-        <div>
-          <span class="eyebrow">SDLC planning workspace</span>
-          <h1 id="hero-title">Plan, prioritize, and deliver software with total clarity.</h1>
-          <p class="hero-copy">
-            FlowForge gives product, engineering, QA, and delivery leaders a shared command center for requirements,
-            sprint planning, release readiness, risks, and progress reporting.
-          </p>
-
-          <div class="hero-actions">
-            <a class="button button-primary" href="#planning">Create a release plan</a>
-            <a class="button button-secondary" href="#features">Explore features</a>
-          </div>
-
-          <div class="trust-row" aria-label="Product highlights">
-            <div class="trust-card">
-              <strong>42%</strong>
-              <span>faster planning cycles</span>
-            </div>
-            <div class="trust-card">
-              <strong>98%</strong>
-              <span>release readiness visibility</span>
-            </div>
-            <div class="trust-card">
-              <strong>24/7</strong>
-              <span>portfolio health monitoring</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="dashboard-preview" aria-label="SDLC planning dashboard preview">
-          <div class="app-card">
-            <div class="app-topbar">
-              <div class="window-controls" aria-hidden="true">
-                <i></i>
-                <i></i>
-                <i></i>
-              </div>
-              <div class="search-pill">Search epics, risks, teams...</div>
-            </div>
-            <div class="app-body">
-              <aside class="sidebar-panel" aria-label="Lifecycle stages">
-                <div class="project-switcher">
-                  <span>Active program</span>
-                  <strong>Customer Portal 2.0</strong>
-                </div>
-                <div class="sdlc-list">
-                  <div class="sdlc-item active"><span>Discovery</span><small>8</small></div>
-                  <div class="sdlc-item"><span>Design</span><small>5</small></div>
-                  <div class="sdlc-item"><span>Build</span><small>21</small></div>
-                  <div class="sdlc-item"><span>Test</span><small>14</small></div>
-                  <div class="sdlc-item"><span>Release</span><small>3</small></div>
-                </div>
-              </aside>
-
-              <section class="workspace-panel" aria-label="Planning board preview">
-                <div class="board-header">
-                  <div>
-                    <h3>Release readiness</h3>
-                    <p>Unified view of scope, owners, dependencies, and quality gates.</p>
-                  </div>
-                  <span class="status-chip">On track</span>
-                </div>
-
-                <div class="metrics-grid">
-                  <div class="metric">
-                    <span>Velocity</span>
-                    <strong>84%</strong>
-                  </div>
-                  <div class="metric">
-                    <span>Risks</span>
-                    <strong>6</strong>
-                  </div>
-                  <div class="metric">
-                    <span>Coverage</span>
-                    <strong>91%</strong>
-                  </div>
-                </div>
-
-                <div class="kanban" aria-label="Example sprint board">
-                  <div class="kanban-column">
-                    <h4>Backlog <span>12</span></h4>
-                    <div class="task-card">
-                      <strong>Map payment retry requirements</strong>
-                      <div class="task-meta">
-                        <span>Epic</span>
-                        <div class="avatars" aria-label="Assigned team members">
-                          <span class="avatar">AR</span>
-                          <span class="avatar">VN</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="kanban-column">
-                    <h4>In sprint <span>9</span></h4>
-                    <div class="task-card">
-                      <strong>Finalize API error contract</strong>
-                      <div class="task-meta">
-                        <span>Design review</span>
-                        <div class="avatars" aria-label="Assigned team members">
-                          <span class="avatar">MK</span>
-                          <span class="avatar">SL</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="task-card">
-                      <strong>Automate release smoke tests</strong>
-                      <div class="task-meta">
-                        <span>QA</span>
-                        <div class="avatars" aria-label="Assigned team members">
-                          <span class="avatar">QA</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="kanban-column">
-                    <h4>Ready <span>5</span></h4>
-                    <div class="task-card">
-                      <strong>Approve launch checklist</strong>
-                      <div class="task-meta">
-                        <span>Release</span>
-                        <div class="avatars" aria-label="Assigned team members">
-                          <span class="avatar">PM</span>
-                          <span class="avatar">EM</span>
-                          <span class="avatar">RD</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </section>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="features" aria-labelledby="features-title">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">Designed for execution</span>
-            <h2 id="features-title">Everything teams need to move from idea to release.</h2>
-          </div>
-          <p>Connect strategy with delivery details through a clean interface that keeps planning simple, transparent, and actionable.</p>
-        </div>
-
-        <div class="feature-grid">
-          <article class="feature-card">
-            <div class="icon-box" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <path d="M5 5h14v14H5V5Z" stroke="currentColor" stroke-width="2"/>
-                <path d="m8 12 2.3 2.3L16 8.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-            <h3>Requirements clarity</h3>
-            <p>Capture goals, acceptance criteria, constraints, and approvals in one place so teams start with shared context.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="icon-box" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <path d="M4 7h16M4 12h10M4 17h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <h3>Prioritized backlogs</h3>
-            <p>Balance business value, risk, effort, and dependencies with planning views that keep trade-offs visible.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="icon-box" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M5 19h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <h3>Release confidence</h3>
-            <p>Track quality gates, risk burn-down, milestones, and team capacity before surprises reach production.</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="section" id="workflow" aria-labelledby="workflow-title">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">Lifecycle workflow</span>
-            <h2 id="workflow-title">A guided path for every SDLC phase.</h2>
-          </div>
-          <p>Give every stakeholder the same source of truth while keeping each phase focused on its next best action.</p>
-        </div>
-
-        <div class="workflow-grid">
-          <article class="workflow-card">
-            <span class="step-number">1</span>
-            <h3>Discover</h3>
-            <p>Define outcomes, user needs, success metrics, and product boundaries before scope expands.</p>
-          </article>
-          <article class="workflow-card">
-            <span class="step-number">2</span>
-            <h3>Plan</h3>
-            <p>Turn approved requirements into milestones, sprint capacity, owners, and dependency maps.</p>
-          </article>
-          <article class="workflow-card">
-            <span class="step-number">3</span>
-            <h3>Build and test</h3>
-            <p>Keep engineering, QA, security, and release teams aligned on implementation and readiness.</p>
-          </article>
-          <article class="workflow-card">
-            <span class="step-number">4</span>
-            <h3>Release</h3>
-            <p>Confirm launch criteria, stakeholder sign-off, monitoring plans, and post-release learnings.</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="section" id="planning" aria-labelledby="planning-title">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">Interactive planning</span>
-            <h2 id="planning-title">Make prioritization feel effortless.</h2>
-          </div>
-          <p>Simple controls help teams evaluate work quickly without losing the details that matter for delivery.</p>
-        </div>
-
-        <div class="product-showcase">
-          <form class="planning-form" aria-label="Release planning form">
-            <h3>Create a release plan</h3>
-            <div class="form-row">
-              <label for="project-name">Project name</label>
-              <input id="project-name" name="project-name" type="text" value="Customer Portal 2.0">
-            </div>
-            <div class="form-row">
-              <label for="release-window">Target release window</label>
-              <select id="release-window" name="release-window">
-                <option>Next 30 days</option>
-                <option>Next quarter</option>
-                <option>Custom milestone</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label>Priority model</label>
-              <div class="priority-tabs" role="tablist" aria-label="Priority model">
-                <button class="priority-tab" type="button" role="tab" aria-selected="true" data-score="91" data-label="Value first">Value first</button>
-                <button class="priority-tab" type="button" role="tab" aria-selected="false" data-score="84" data-label="Risk reduction">Risk reduction</button>
-                <button class="priority-tab" type="button" role="tab" aria-selected="false" data-score="78" data-label="Fast delivery">Fast delivery</button>
-              </div>
-            </div>
-            <div class="form-row">
-              <label for="team-capacity">Team capacity</label>
-              <input id="team-capacity" name="team-capacity" type="range" min="40" max="100" value="82">
-            </div>
-          </form>
-
-          <div class="insight-panel" aria-live="polite">
-            <article class="insight-card">
-              <h3>Recommended plan</h3>
-              <p id="recommendation-copy">Prioritize high-value customer workflows and protect capacity for integration testing.</p>
-              <div class="progress-line" aria-label="Plan confidence 91%">
-                <span id="plan-progress" style="width: 91%"></span>
-              </div>
-            </article>
-            <article class="insight-card">
-              <h3 id="priority-label">Value first</h3>
-              <p>
-                Estimated readiness score: <strong id="priority-score">91%</strong>. Dependencies and quality gates are balanced for a confident launch.
-              </p>
-            </article>
-            <article class="insight-card">
-              <h3>UX-first workspace</h3>
-              <p>Accessible navigation, large tap targets, concise content, and responsive layouts keep planning fast for every team member.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="roadmap" aria-labelledby="roadmap-title">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">Roadmap visibility</span>
-            <h2 id="roadmap-title">Know what is happening, what is blocked, and what is next.</h2>
-          </div>
-          <p>Surface milestones and delivery risks with a timeline that executives can scan and teams can act on.</p>
-        </div>
-
-        <div class="timeline">
-          <article class="timeline-item">
-            <div class="timeline-date">Phase 01</div>
-            <div>
-              <h3>Discovery complete</h3>
-              <p>Personas, requirements, risk assumptions, and measurable release outcomes are approved.</p>
-            </div>
-          </article>
-          <article class="timeline-item">
-            <div class="timeline-date">Phase 02</div>
-            <div>
-              <h3>Build in progress</h3>
-              <p>Sprint scope, ownership, dependencies, and automated quality checks are visible to every team.</p>
-            </div>
-          </article>
-          <article class="timeline-item">
-            <div class="timeline-date">Phase 03</div>
-            <div>
-              <h3>Release readiness</h3>
-              <p>Security review, QA coverage, rollback plans, documentation, and stakeholder sign-off are tracked before launch.</p>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section class="section" id="contact" aria-labelledby="contact-title">
-        <div class="quote-card">
-          <div>
-            <h2 id="contact-title">Ready to bring structure to every software release?</h2>
-            <p>Use FlowForge to align stakeholders, remove planning friction, and give your teams a cleaner way to deliver.</p>
-          </div>
-          <a class="button button-primary" href="mailto:hello@example.com">Book a demo</a>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <div class="footer-inner">
-        <a class="brand" href="#">
-          <span class="brand-mark" aria-hidden="true">F</span>
-          FlowForge
-        </a>
-        <span>Professional SDLC planning software for modern delivery teams.</span>
+      <div class="sidebar-actions">
+        <button class="button button-primary" type="button" id="generate-plan-sidebar">Generate plan</button>
+        <button class="button button-secondary" type="button" id="export-sidebar">Export synopsis</button>
       </div>
-    </footer>
+    </aside>
+
+    <main class="main" id="workspace">
+      <header class="topbar">
+        <div>
+          <button class="menu-toggle" type="button" id="menu-toggle" aria-label="Open workspace navigation" aria-expanded="false" aria-controls="sidebar">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <h1>Project planning workspace</h1>
+          <p>Generate SDLC planning items, review and edit each one, then export a project synopsis for submission.</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="button button-secondary" type="button" id="copy-synopsis">Copy synopsis</button>
+          <button class="button button-secondary" type="button" id="print-synopsis">Print</button>
+          <button class="button button-primary" type="button" id="export-synopsis">Export synopsis</button>
+        </div>
+      </header>
+
+      <div class="workspace-grid">
+        <div>
+          <section class="panel intake-panel" aria-labelledby="intake-title">
+            <div class="panel-header">
+              <div>
+                <h2 id="intake-title">1. Project intake</h2>
+                <p>Enter the project basics. The generated SDLC plan updates around this context.</p>
+              </div>
+              <button class="button button-ghost" type="button" id="generate-plan">Generate SDLC items</button>
+            </div>
+            <div class="panel-body">
+              <div class="intake-grid">
+                <div class="field">
+                  <label for="project-name">Project title</label>
+                  <input id="project-name" type="text" value="Student Project Portal">
+                </div>
+                <div class="field">
+                  <label for="project-type">Project type</label>
+                  <select id="project-type">
+                    <option>Web application</option>
+                    <option>Mobile application</option>
+                    <option>Desktop software</option>
+                    <option>Data system</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="methodology">SDLC model</label>
+                  <select id="methodology">
+                    <option>Agile iterative model</option>
+                    <option>Waterfall model</option>
+                    <option>Spiral model</option>
+                    <option>V-model</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="duration">Estimated duration</label>
+                  <input id="duration" type="text" value="12 weeks">
+                </div>
+                <div class="field full">
+                  <label for="objective">Project objective</label>
+                  <textarea id="objective">Build a centralized platform where students can submit project ideas, mentors can review progress, and coordinators can track project milestones from proposal to final evaluation.</textarea>
+                </div>
+                <div class="field full">
+                  <label for="users">Primary users</label>
+                  <input id="users" type="text" value="Students, mentors, project coordinators, department reviewers">
+                </div>
+              </div>
+
+              <div class="status-row" aria-label="Review progress">
+                <div class="stat">
+                  <span>Generated items</span>
+                  <strong id="total-count">12</strong>
+                </div>
+                <div class="stat">
+                  <span>Reviewed</span>
+                  <strong id="reviewed-count">0</strong>
+                </div>
+                <div class="stat">
+                  <span>Draft</span>
+                  <strong id="draft-count">12</strong>
+                </div>
+                <div class="stat">
+                  <span>Synopsis ready</span>
+                  <strong id="ready-percent">0%</strong>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel review-panel" aria-labelledby="review-title" style="margin-top: 1.25rem;">
+            <div class="panel-header">
+              <div>
+                <h2 id="review-title">2. Review generated SDLC items</h2>
+                <p>Edit any generated text directly, mark items as reviewed, and the synopsis preview updates automatically.</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="review-toolbar">
+                <div class="filter-group" role="group" aria-label="Filter generated items">
+                  <button class="filter-button active" type="button" data-filter="all">All</button>
+                  <button class="filter-button" type="button" data-filter="draft">Draft</button>
+                  <button class="filter-button" type="button" data-filter="reviewed">Reviewed</button>
+                  <button class="filter-button" type="button" data-filter="risk">Risks</button>
+                </div>
+                <button class="button button-secondary" type="button" id="mark-all-reviewed">Mark all reviewed</button>
+              </div>
+
+              <div class="review-list" id="review-list">
+                <article class="review-card" id="overview" data-phase="overview" data-status="draft">
+                  <div class="review-card-header">
+                    <div>
+                      <div class="review-title-row">
+                        <h3>Project overview</h3>
+                        <span class="badge badge-draft">Draft</span>
+                      </div>
+                    </div>
+                    <div class="review-actions">
+                      <button class="small-button edit-item" type="button">Edit</button>
+                      <button class="small-button review-item" type="button">Mark reviewed</button>
+                    </div>
+                  </div>
+                  <div class="review-card-body">
+                    <div class="editable" contenteditable="false" data-field="Project overview">The system will provide a structured digital workspace for managing student software projects from synopsis submission through review, development, testing, and final evaluation.</div>
+                    <div class="item-meta">
+                      <div class="meta-box"><span>Phase</span><strong>Initiation</strong></div>
+                      <div class="meta-box"><span>Owner</span><strong>Project coordinator</strong></div>
+                      <div class="meta-box"><span>Output</span><strong>Synopsis introduction</strong></div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="review-card" id="requirements" data-phase="requirements" data-status="draft">
+                  <div class="review-card-header">
+                    <div>
+                      <div class="review-title-row">
+                        <h3>Functional requirements</h3>
+                        <span class="badge badge-draft">Draft</span>
+                      </div>
+                    </div>
+                    <div class="review-actions">
+                      <button class="small-button edit-item" type="button">Edit</button>
+                      <button class="small-button review-item" type="button">Mark reviewed</button>
+                    </div>
+                  </div>
+                  <div class="review-card-body">
+                    <div class="editable" contenteditable="false" data-field="Functional requirements">Users should be able to create project proposals, assign mentors, define milestones, upload review documents, comment on submissions, track approval status, and view a consolidated project timeline.</div>
+                    <div class="item-meta">
+                      <div class="meta-box"><span>Phase</span><strong>Requirements</strong></div>
+                      <div class="meta-box"><span>Owner</span><strong>Business analyst</strong></div>
+                      <div class="meta-box"><span>Output</span><strong>SRS content</strong></div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="review-card" data-phase="requirements" data-status="draft">
+                  <div class="review-card-header">
+                    <div>
+                      <div class="review-title-row">
+                        <h3>Non-functional requirements</h3>
+                        <span class="badge badge-draft">Draft</span>
+                      </div>
+                    </div>
+                    <div class="review-actions">
+                      <button class="small-button edit-item" type="button">Edit</button>
+                      <button class="small-button review-item" type="button">Mark reviewed</button>
+                    </div>
+                  </div>
+                  <div class="review-card-body">
+                    <div class="editable" contenteditable="false" data-field="Non-functional requirements">The platform should be easy to use, responsive on desktop and mobile, secure for role-based access, reliable during submission deadlines, and maintainable for future academic batches.</div>
+                    <div class="item-meta">
+                      <div class="meta-box"><span>Phase</span><strong>Requirements</strong></div>
+                      <div class="meta-box"><span>Owner</span><strong>Architect</strong></div>
+                      <div class="meta-box"><span>Output</span><strong>Quality attributes</strong></div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="review-card" data-phase="requirements" data-status="draft">
+                  <div class="review-card-header">
+                    <div>
+                      <div class="review-title-row">
+                        <h3>Scope definition</h3>
+                        <span class="badge badge-draft">Draft</span>
+                      </div>
+                    </div>
+                    <div class="review-actions">
+                      <button class="small-button edit-item" type="button">Edit</button>
+                      <button class="small-button review-item" type="button">Mark reviewed</button>
+                    </div>
+                  </div>
+                  <div class="review-card-body">
+                    <div class="editable" contenteditable="false" data-field="Scope definition">The first version will include proposal submission, mentor assignment, milestone tracking, review comments, status dashboards, and synopsis export. Advanced analytics and external LMS integration are excluded from the initial scope.</div>
+                    <div class="item-meta">
+                      <div class="meta-box"><span>Phase</span><strong>Planning</strong></div>
+                      <div class="meta-box"><span>Owner</span><strong>Product owner</strong></div>
+                      <div class="meta-box"><span>Output</span><strong>Project scope</strong></div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="review-card" id="design" data-phase="design" data-status="draft">
+                  <div class="review-card-header">
+                    <div>
+                      <div class="review-title-row">
+                        <h3>System design approach</h3>
+                        <span class="badge badge-draft">Draft</span>
+                      </div>
+                    </div>
+                    <div class="review-actions">
+                      <button class="small-button edit-item" type="button">Edit</button>
+                      <button class="small-button review-item" type="button">Mark reviewed</button>
+                    </div>
+                  </div>
+                  <div class="review-card-body">
+                    <div class="editable" contenteditable="false" data-field="System design approach">Use a modular web architecture with a role-based dashboard, project workflow service, notification service, document storage, and reporting module. Keep navigation task-based so each user sees only relevant actions.</div>
+                    <div class="item-meta">
+                      <div class="meta-box"><span>Phase</span><strong>Design</strong></div>
+                      <div class="meta-box"><span>Owner</span><strong>Solution architect</strong></div>
+                      <div class="meta-box"><span>Output</span><strong>Architecture summary</strong></div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="review-card" data-phase="design" data-status="draft">
+                  <div class="review-card-header">
+                    <div>
+                      <div class="review-title-row">
+                        <h3>Data entities</h3>
+                        <span class="badge badge-draft">Draft</span>
+                      </div>
+                    </div>
+                    <div class="review-actions">
+                      <button class="small-button edit-item" type="button">Edit</button>
+                      <button class="small-button review-item" type="button">Mark reviewed</button>
+                    </div>
+                  </div>
+                  <div class="review-card-body">
+                    <div class="editable" contenteditable="false" data-field="Data entities">Core entities include User, Role, Project, Synopsis, MentorAssignment, Milestone, ReviewComment, Document, ApprovalStatus, and AuditLog.</div>
+                    <div class="item-meta">
+                      <div class="meta-box"><span>Phase</span><strong>Design</strong></div>
+                      <div class="meta-box"><span>Owner</span><strong>Database designer</strong></div>
+                      <div class="meta-box"><span>Output</span><strong>Data model</strong></div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="review-card" id="implementation" data-phase="implementation" data-status="draft">
+                  <div class="review-card-header">
+                    <div>
+                      <div class="review-title-row">
+                        <h3>Implementation plan</h3>
+                        <span class="badge badge-draft">Draft</span>
+                      </div>
+                    </div>
+                    <div class="review-actions">
+                      <button class="small-button edit-item" type="button">Edit</button>
+                      <button class="small-button review-item" type="button">Mark reviewed</button>
+                    </div>
+                  </div>
+                  <div class="review-card-body">
+                    <div class="editable" contenteditable="false" data-field="Implementation plan">Build the application in iterations: authentication and roles, project creation, mentor workflow, milestone tracking, document review, dashboards, and synopsis export.</div>
+                    <div class="item-meta">
+                      <div class="meta-box"><span>Phase</span><strong>Implementation</strong></div>
+                      <div class="meta-box"><span>Owner</span><strong>Development team</strong></div>
+                      <div class="meta-box"><span>Output</span><strong>Build plan</strong></div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="review-card" data-phase="implementation" data-status="draft">
+                  <div class="review-card-header">
+                    <div>
+                      <div class="review-title-row">
+                        <h3>Milestones</h3>
+                        <span class="badge badge-draft">Draft</span>
+                      </div>
+                    </div>
+                    <div class="review-actions">
+                      <button class="small-button edit-item" type="button">Edit</button>
+                      <button class="small-button review-item" type="button">Mark reviewed</button>
+                    </div>
+                  </div>
+                  <div class="review-card-body">
+                    <div class="editable" contenteditable="false" data-field="Milestones">Milestone 1: requirements and UI wireframes. Milestone 2: authentication and project setup. Milestone 3: review workflow. Milestone 4: testing and export. Milestone 5: final deployment and documentation.</div>
+                    <div class="item-meta">
+                      <div class="meta-box"><span>Phase</span><strong>Implementation</strong></div>
+                      <div class="meta-box"><span>Owner</span><strong>Project manager</strong></div>
+                      <div class="meta-box"><span>Output</span><strong>Timeline</strong></div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="review-card" id="testing" data-phase="testing" data-status="draft">
+                  <div class="review-card-header">
+                    <div>
+                      <div class="review-title-row">
+                        <h3>Testing strategy</h3>
+                        <span class="badge badge-draft">Draft</span>
+                      </div>
+                    </div>
+                    <div class="review-actions">
+                      <button class="small-button edit-item" type="button">Edit</button>
+                      <button class="small-button review-item" type="button">Mark reviewed</button>
+                    </div>
+                  </div>
+                  <div class="review-card-body">
+                    <div class="editable" contenteditable="false" data-field="Testing strategy">Testing will include unit tests for services, integration tests for submission and review workflows, usability checks for each role, security checks for access control, and acceptance testing against synopsis requirements.</div>
+                    <div class="item-meta">
+                      <div class="meta-box"><span>Phase</span><strong>Testing</strong></div>
+                      <div class="meta-box"><span>Owner</span><strong>QA lead</strong></div>
+                      <div class="meta-box"><span>Output</span><strong>Test plan</strong></div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="review-card" data-phase="testing" data-status="draft">
+                  <div class="review-card-header">
+                    <div>
+                      <div class="review-title-row">
+                        <h3>Acceptance criteria</h3>
+                        <span class="badge badge-draft">Draft</span>
+                      </div>
+                    </div>
+                    <div class="review-actions">
+                      <button class="small-button edit-item" type="button">Edit</button>
+                      <button class="small-button review-item" type="button">Mark reviewed</button>
+                    </div>
+                  </div>
+                  <div class="review-card-body">
+                    <div class="editable" contenteditable="false" data-field="Acceptance criteria">A project is accepted when students can submit a synopsis, mentors can review and request changes, coordinators can monitor status, all required documents can be exported, and role permissions work correctly.</div>
+                    <div class="item-meta">
+                      <div class="meta-box"><span>Phase</span><strong>Testing</strong></div>
+                      <div class="meta-box"><span>Owner</span><strong>Stakeholders</strong></div>
+                      <div class="meta-box"><span>Output</span><strong>Acceptance checklist</strong></div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="review-card" id="deployment" data-phase="deployment" data-status="draft">
+                  <div class="review-card-header">
+                    <div>
+                      <div class="review-title-row">
+                        <h3>Deployment plan</h3>
+                        <span class="badge badge-draft">Draft</span>
+                      </div>
+                    </div>
+                    <div class="review-actions">
+                      <button class="small-button edit-item" type="button">Edit</button>
+                      <button class="small-button review-item" type="button">Mark reviewed</button>
+                    </div>
+                  </div>
+                  <div class="review-card-body">
+                    <div class="editable" contenteditable="false" data-field="Deployment plan">Deploy the application after final testing, configure production roles, migrate initial academic data, verify backup procedures, and provide a short user guide for students and mentors.</div>
+                    <div class="item-meta">
+                      <div class="meta-box"><span>Phase</span><strong>Deployment</strong></div>
+                      <div class="meta-box"><span>Owner</span><strong>DevOps and admin</strong></div>
+                      <div class="meta-box"><span>Output</span><strong>Release plan</strong></div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="review-card" data-phase="risk" data-status="draft">
+                  <div class="review-card-header">
+                    <div>
+                      <div class="review-title-row">
+                        <h3>Risks and mitigation</h3>
+                        <span class="badge badge-draft">Draft</span>
+                        <span class="badge badge-risk">Risk</span>
+                      </div>
+                    </div>
+                    <div class="review-actions">
+                      <button class="small-button edit-item" type="button">Edit</button>
+                      <button class="small-button review-item" type="button">Mark reviewed</button>
+                    </div>
+                  </div>
+                  <div class="review-card-body">
+                    <div class="editable" contenteditable="false" data-field="Risks and mitigation">Key risks include unclear approval rules, late feedback from mentors, document upload failures, and unauthorized access. Mitigation includes approval workflow validation, reminders, file size limits, backups, and strict role permissions.</div>
+                    <div class="item-meta">
+                      <div class="meta-box"><span>Phase</span><strong>Risk management</strong></div>
+                      <div class="meta-box"><span>Owner</span><strong>Project manager</strong></div>
+                      <div class="meta-box"><span>Output</span><strong>Risk register</strong></div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="panel synopsis-panel" aria-labelledby="synopsis-title">
+          <div class="panel-header">
+            <div>
+              <h2 id="synopsis-title">3. Exportable synopsis</h2>
+              <p>Live preview generated from the reviewed and edited SDLC items.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="synopsis-preview" id="synopsis-preview">
+              <article class="synopsis-document" id="synopsis-document"></article>
+            </div>
+            <div class="export-options">
+              <button class="button button-primary" type="button" id="download-html">Download HTML synopsis</button>
+              <button class="button button-secondary" type="button" id="download-text">Download text synopsis</button>
+              <button class="button button-secondary" type="button" id="reset-review">Reset review status</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
   </div>
 
-  <script>
-    const menuButton = document.querySelector(".mobile-menu-button");
-    const navLinks = document.querySelector("#nav-links");
-    const priorityTabs = document.querySelectorAll(".priority-tab");
-    const priorityScore = document.querySelector("#priority-score");
-    const priorityLabel = document.querySelector("#priority-label");
-    const planProgress = document.querySelector("#plan-progress");
-    const recommendationCopy = document.querySelector("#recommendation-copy");
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    const recommendations = {
-      "Value first": "Prioritize high-value customer workflows and protect capacity for integration testing.",
-      "Risk reduction": "Bring compliance, dependency, and security work forward to reduce release uncertainty.",
-      "Fast delivery": "Focus on proven scope, smaller milestones, and rapid validation with stakeholders."
+  <script>
+    const sidebar = document.querySelector("#sidebar");
+    const menuToggle = document.querySelector("#menu-toggle");
+    const projectNameInput = document.querySelector("#project-name");
+    const projectTypeInput = document.querySelector("#project-type");
+    const methodologyInput = document.querySelector("#methodology");
+    const durationInput = document.querySelector("#duration");
+    const objectiveInput = document.querySelector("#objective");
+    const usersInput = document.querySelector("#users");
+    const sidebarProjectName = document.querySelector("#sidebar-project-name");
+    const sidebarProjectType = document.querySelector("#sidebar-project-type");
+    const reviewList = document.querySelector("#review-list");
+    const synopsisDocument = document.querySelector("#synopsis-document");
+    const toast = document.querySelector("#toast");
+    const totalCount = document.querySelector("#total-count");
+    const reviewedCount = document.querySelector("#reviewed-count");
+    const draftCount = document.querySelector("#draft-count");
+    const readyPercent = document.querySelector("#ready-percent");
+
+    const reviewCards = () => Array.from(document.querySelectorAll(".review-card"));
+    const editableFields = () => Array.from(document.querySelectorAll(".editable"));
+
+    const generatedTemplates = {
+      "Project overview": ({ name, type, objective }) => `${name} is a ${type.toLowerCase()} planned using SDLC practices. The project objective is to ${objective.trim().replace(/\.$/, "")}.`,
+      "Functional requirements": ({ users }) => `The system must support the primary users: ${users}. Core functions include account access, project creation, synopsis submission, workflow review, milestone tracking, document management, comments, approvals, and status dashboards.`,
+      "Non-functional requirements": () => "The platform should be responsive, secure, easy to learn, reliable during submission periods, accessible to common user roles, and maintainable for future project batches.",
+      "Scope definition": () => "The initial scope includes project proposal capture, reviewer assignment, milestone planning, feedback tracking, document export, and administrative dashboards. Advanced analytics and external integrations can be considered later.",
+      "System design approach": ({ methodology }) => `The design will follow the ${methodology.toLowerCase()} with clear separation between user interface, workflow logic, data storage, notifications, and reporting.`,
+      "Data entities": () => "Core entities include User, Role, Project, Synopsis, Milestone, ReviewComment, Document, ApprovalStatus, Notification, and AuditLog.",
+      "Implementation plan": ({ duration }) => `Implementation will be organized across ${duration}, starting with project setup and authentication, then workflow modules, review features, dashboards, export, testing, and deployment preparation.`,
+      "Milestones": () => "Milestone 1: requirements and wireframes. Milestone 2: authentication and project setup. Milestone 3: review workflow. Milestone 4: testing and export. Milestone 5: deployment and documentation.",
+      "Testing strategy": () => "Testing will include unit testing, integration testing, usability review, security validation for role permissions, document upload checks, and acceptance testing against the final synopsis.",
+      "Acceptance criteria": () => "The project is accepted when users can complete the full submission and review workflow, exports are accurate, dashboards show correct status, and role-based access prevents unauthorized actions.",
+      "Deployment plan": () => "Deployment includes final build verification, production configuration, seed data setup, backup validation, admin training, and release notes for students, mentors, and coordinators.",
+      "Risks and mitigation": () => "Key risks include unclear review rules, delayed mentor feedback, file upload issues, and unauthorized access. Mitigation includes validation rules, reminders, upload constraints, audit logs, and role-based permissions."
     };
 
-    menuButton.addEventListener("click", () => {
-      const isOpen = navLinks.classList.toggle("open");
-      menuButton.setAttribute("aria-expanded", String(isOpen));
+    function getProjectContext() {
+      return {
+        name: projectNameInput.value.trim() || "Untitled SDLC Project",
+        type: projectTypeInput.value,
+        methodology: methodologyInput.value,
+        duration: durationInput.value.trim() || "the planned schedule",
+        objective: objectiveInput.value.trim() || "deliver a useful software solution",
+        users: usersInput.value.trim() || "end users, administrators, and reviewers"
+      };
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function updateProjectSummary() {
+      const context = getProjectContext();
+      sidebarProjectName.textContent = context.name;
+      sidebarProjectType.textContent = `${context.type} synopsis`;
+      updateSynopsis();
+    }
+
+    function setCardReviewed(card, reviewed) {
+      const badge = card.querySelector(".badge-draft, .badge-reviewed");
+      const button = card.querySelector(".review-item");
+      card.dataset.status = reviewed ? "reviewed" : "draft";
+      card.classList.toggle("reviewed", reviewed);
+      if (badge) {
+        badge.textContent = reviewed ? "Reviewed" : "Draft";
+        badge.classList.toggle("badge-reviewed", reviewed);
+        badge.classList.toggle("badge-draft", !reviewed);
+      }
+      if (button) {
+        button.textContent = reviewed ? "Mark draft" : "Mark reviewed";
+      }
+    }
+
+    function updateStats() {
+      const cards = reviewCards();
+      const reviewed = cards.filter((card) => card.dataset.status === "reviewed").length;
+      totalCount.textContent = String(cards.length);
+      reviewedCount.textContent = String(reviewed);
+      draftCount.textContent = String(cards.length - reviewed);
+      readyPercent.textContent = `${Math.round((reviewed / cards.length) * 100)}%`;
+    }
+
+    function collectSynopsisSections() {
+      return reviewCards().map((card) => {
+        const title = card.querySelector("h3").textContent.trim();
+        const body = card.querySelector(".editable").textContent.trim();
+        const phase = card.querySelector(".meta-box strong").textContent.trim();
+        const reviewed = card.dataset.status === "reviewed";
+        return { title, body, phase, reviewed };
+      });
+    }
+
+    function updateSynopsis() {
+      const context = getProjectContext();
+      const sections = collectSynopsisSections();
+      const reviewedText = sections.filter((section) => section.reviewed).length;
+      const listItems = sections.map((section) => `
+        <h4>${escapeHtml(section.title)}${section.reviewed ? "" : " (Draft)"}</h4>
+        <p>${escapeHtml(section.body)}</p>
+      `).join("");
+
+      synopsisDocument.innerHTML = `
+        <h3>${escapeHtml(context.name)} - Project Synopsis</h3>
+        <p><strong>Project type:</strong> ${escapeHtml(context.type)}</p>
+        <p><strong>SDLC model:</strong> ${escapeHtml(context.methodology)}</p>
+        <p><strong>Estimated duration:</strong> ${escapeHtml(context.duration)}</p>
+        <p><strong>Primary users:</strong> ${escapeHtml(context.users)}</p>
+        <h4>Objective</h4>
+        <p>${escapeHtml(context.objective)}</p>
+        <h4>Review status</h4>
+        <p>${reviewedText} of ${sections.length} generated SDLC items have been reviewed.</p>
+        ${listItems}
+      `;
+
+      updateStats();
+    }
+
+    function escapeHtml(value) {
+      return value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function generatePlan() {
+      const context = getProjectContext();
+      editableFields().forEach((field) => {
+        const title = field.dataset.field;
+        if (generatedTemplates[title]) {
+          field.textContent = generatedTemplates[title](context);
+        }
+      });
+      reviewCards().forEach((card) => setCardReviewed(card, false));
+      updateSynopsis();
+      showToast("Generated SDLC planning items from the project intake.");
+    }
+
+    function toggleEdit(button) {
+      const card = button.closest(".review-card");
+      const field = card.querySelector(".editable");
+      const isEditing = field.getAttribute("contenteditable") === "true";
+      field.setAttribute("contenteditable", String(!isEditing));
+      button.textContent = isEditing ? "Edit" : "Save";
+      if (!isEditing) {
+        field.focus();
+      } else {
+        updateSynopsis();
+        showToast("Item saved and synopsis preview updated.");
+      }
+    }
+
+    function applyFilter(filter) {
+      reviewCards().forEach((card) => {
+        const matches =
+          filter === "all" ||
+          card.dataset.status === filter ||
+          card.dataset.phase === filter;
+        card.classList.toggle("hidden", !matches);
+      });
+    }
+
+    function synopsisText() {
+      const context = getProjectContext();
+      const sections = collectSynopsisSections();
+      const lines = [
+        `${context.name} - Project Synopsis`,
+        "",
+        `Project type: ${context.type}`,
+        `SDLC model: ${context.methodology}`,
+        `Estimated duration: ${context.duration}`,
+        `Primary users: ${context.users}`,
+        "",
+        "Objective",
+        context.objective,
+        "",
+        "Generated SDLC Items"
+      ];
+
+      sections.forEach((section) => {
+        lines.push("", `${section.title}${section.reviewed ? "" : " (Draft)"}`, section.body);
+      });
+
+      return lines.join("\\n");
+    }
+
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadHtmlSynopsis() {
+      const context = getProjectContext();
+      const content = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(context.name)} Synopsis</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; color: #111827; margin: 40px; }
+    h1, h2 { color: #173ea8; }
+    section { margin-bottom: 22px; }
+  </style>
+</head>
+<body>
+  ${synopsisDocument.innerHTML.replace("<h3>", "<h1>").replace("</h3>", "</h1>")}
+</body>
+</html>`;
+      downloadFile(`${slugify(context.name)}-synopsis.html`, content, "text/html");
+      showToast("HTML synopsis downloaded.");
+    }
+
+    function slugify(value) {
+      return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "project";
+    }
+
+    menuToggle.addEventListener("click", () => {
+      const isOpen = sidebar.classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
     });
 
-    navLinks.addEventListener("click", (event) => {
-      if (event.target.matches("a")) {
-        navLinks.classList.remove("open");
-        menuButton.setAttribute("aria-expanded", "false");
+    document.querySelectorAll(".phase-link").forEach((link) => {
+      link.addEventListener("click", () => {
+        document.querySelectorAll(".phase-link").forEach((item) => item.classList.remove("active"));
+        link.classList.add("active");
+        sidebar.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    [projectNameInput, projectTypeInput, methodologyInput, durationInput, objectiveInput, usersInput].forEach((field) => {
+      field.addEventListener("input", updateProjectSummary);
+      field.addEventListener("change", updateProjectSummary);
+    });
+
+    document.querySelector("#generate-plan").addEventListener("click", generatePlan);
+    document.querySelector("#generate-plan-sidebar").addEventListener("click", generatePlan);
+
+    reviewList.addEventListener("click", (event) => {
+      const editButton = event.target.closest(".edit-item");
+      const reviewButton = event.target.closest(".review-item");
+      if (editButton) {
+        toggleEdit(editButton);
+      }
+      if (reviewButton) {
+        const card = reviewButton.closest(".review-card");
+        setCardReviewed(card, card.dataset.status !== "reviewed");
+        updateSynopsis();
       }
     });
 
-    priorityTabs.forEach((tab) => {
-      tab.addEventListener("click", () => {
-        priorityTabs.forEach((item) => item.setAttribute("aria-selected", "false"));
-        tab.setAttribute("aria-selected", "true");
+    reviewList.addEventListener("input", (event) => {
+      if (event.target.matches(".editable")) {
+        updateSynopsis();
+      }
+    });
 
-        const score = tab.dataset.score;
-        const label = tab.dataset.label;
-        priorityScore.textContent = `${score}%`;
-        priorityLabel.textContent = label;
-        planProgress.style.width = `${score}%`;
-        planProgress.parentElement.setAttribute("aria-label", `Plan confidence ${score}%`);
-        recommendationCopy.textContent = recommendations[label];
+    document.querySelectorAll(".filter-button").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".filter-button").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        applyFilter(button.dataset.filter);
       });
     });
+
+    document.querySelector("#mark-all-reviewed").addEventListener("click", () => {
+      reviewCards().forEach((card) => setCardReviewed(card, true));
+      updateSynopsis();
+      showToast("All generated items marked as reviewed.");
+    });
+
+    document.querySelector("#reset-review").addEventListener("click", () => {
+      reviewCards().forEach((card) => setCardReviewed(card, false));
+      updateSynopsis();
+      showToast("Review status reset to draft.");
+    });
+
+    document.querySelector("#copy-synopsis").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(synopsisText());
+      showToast("Synopsis copied to clipboard.");
+    });
+
+    document.querySelector("#print-synopsis").addEventListener("click", () => window.print());
+    document.querySelector("#download-html").addEventListener("click", downloadHtmlSynopsis);
+    document.querySelector("#download-text").addEventListener("click", () => {
+      const context = getProjectContext();
+      downloadFile(`${slugify(context.name)}-synopsis.txt`, synopsisText(), "text/plain");
+      showToast("Text synopsis downloaded.");
+    });
+    document.querySelector("#export-synopsis").addEventListener("click", downloadHtmlSynopsis);
+    document.querySelector("#export-sidebar").addEventListener("click", downloadHtmlSynopsis);
+
+    updateProjectSummary();
   </script>
 </body>
 </html>
